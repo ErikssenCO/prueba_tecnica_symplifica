@@ -14,6 +14,10 @@ Thumbs.db
 
 # Logs
 *.log
+logs/
+
+# Script de arranque local (uso personal, no aplicable para el revisor)
+start-all.sh
 
 # Env files (cada subproyecto define los suyos en su propio .gitignore)
 .env

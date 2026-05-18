@@ -11,18 +11,16 @@ Stack completo de tres servicios + base de datos:
 
 Hay dos formas de levantarlo:
 
-1. **Opción 1 — Todos los servicios de una sola ejecución** (`start-all.sh` o `docker compose up`).
-2. **Opción 2 — Cada servicio por separado** (ideal para iterar en uno solo).
+1. **Opción 1 — Todos los servicios con Docker Compose** (un solo comando, todo en contenedores).
+2. **Opción 2 — Cada servicio por separado** (útil para iterar en uno solo).
 
 ---
 
 ## 1. Prerrequisitos
 
-Necesitas **Docker Engine 24+** y **Docker Compose v2** en cualquiera de las opciones (la base de datos siempre se levanta en contenedor).
+Necesitas **Docker Engine 24+** y **Docker Compose v2** (incluido como `docker compose` en versiones recientes). La base de datos siempre se levanta en contenedor, incluso en la Opción 2.
 
-### Instalar Docker
-
-**Linux (Ubuntu / Debian)**
+### Linux (Ubuntu / Debian)
 
 ```bash
 # 1. Instala Docker Engine desde el repositorio oficial
@@ -41,7 +39,7 @@ docker compose version
 
 Para otras distribuciones (Fedora, Arch, etc.), consulta https://docs.docker.com/engine/install/.
 
-**macOS**
+### macOS
 
 Instala **Docker Desktop**, que incluye Engine + Compose + CLI:
 
@@ -50,9 +48,7 @@ Instala **Docker Desktop**, que incluye Engine + Compose + CLI:
 
 Espera a que el ícono de la ballena deje de animarse y verifica con `docker --version` y `docker compose version`.
 
-### Para `start-all.sh` (Opción 1.A) necesitas además
-
-Toolchain local para correr las apps fuera de contenedor:
+### Para la Opción 2 (servicios sueltos) necesitas además
 
 | Herramienta | Versión | Sirve para |
 |---|---|---|
@@ -62,40 +58,12 @@ Toolchain local para correr las apps fuera de contenedor:
 | `bundle` | gem incluida con Ruby | — |
 | `node` | 22 | frontend (Vite dev server) |
 | `pnpm` | activado vía `corepack enable` | — |
-| `curl` | cualquiera | healthchecks del script |
-
-El script aborta al inicio si falta alguno.
 
 ---
 
-## 2. Opción 1 — Todos los servicios de una sola ejecución
+## 2. Opción 1 — Todos los servicios con Docker Compose
 
-### A) Script `start-all.sh` (recomendado)
-
-Levanta **postgres en Docker** y arranca las 3 apps **en local** (Spring Boot, Rails y Vite dev). Útil para desarrollo porque hot-reload y depuración funcionan sin reconstruir imágenes.
-
-```bash
-./start-all.sh
-```
-
-URLs cuando termina:
-
-| Servicio | URL |
-|---|---|
-| Frontend | http://localhost:5173 |
-| Employees API | http://localhost:8090/api/employees |
-| Benefits API | http://localhost:3000/api/v1/benefits |
-| PostgreSQL | `localhost:5434` (user/pass/db: `employees`) |
-
-- Logs por servicio en `./logs/<servicio>.log`.
-- `Ctrl+C` detiene las 3 apps y para el contenedor de postgres.
-- La primera ejecución tarda más: Maven baja dependencias, Bundler instala gemas y pnpm crea `node_modules`.
-
-> **Puertos requeridos:** `5434`, `8090`, `3000`, `5173`. Libera lo que tengas ocupado antes.
-
-### B) Docker Compose (todo en contenedores)
-
-Si prefieres no instalar Java/Ruby/Node localmente, o quieres una corrida lo más cercana posible a producción:
+Desde la raíz del proyecto:
 
 ```bash
 docker compose up --build -d
@@ -107,7 +75,7 @@ La primera vez tarda varios minutos porque construye:
 - La imagen de **benefits-api** (Bundler instala gemas).
 - La imagen de **frontend** (pnpm instala y Vite hace el build de producción servido por Nginx).
 
-Sigue los logs:
+Sigue los logs mientras arranca:
 
 ```bash
 docker compose logs -f
@@ -119,7 +87,7 @@ El stack está listo cuando ves:
 - `benefits-api` → `Listening on http://0.0.0.0:3000`
 - `frontend` → `start worker process` (Nginx)
 
-URLs:
+### URLs
 
 | Servicio | URL |
 |---|---|
@@ -128,7 +96,7 @@ URLs:
 | Benefits API | http://localhost:3000/api/v1/benefits |
 | PostgreSQL | `localhost:5434` (user/pass/db: `employees`) |
 
-> **Puertos requeridos:** `5434`, `8090`, `3000`, `4173`.
+> **Importante:** Si tienes algo corriendo localmente en los puertos `5434`, `8090`, `3000` o `4173`, debes liberarlos antes (o cambiar el mapeo de puertos en `docker-compose.yml`).
 
 ---
 
@@ -220,9 +188,7 @@ docker compose down -v
 
 ```
 .
-├── docker-compose.yml          Orquestación de los 4 servicios (Opción 1.B)
-├── start-all.sh                Script todo-en-uno: postgres en Docker + apps locales (Opción 1.A)
-├── logs/                       Logs por servicio cuando se usa start-all.sh
+├── docker-compose.yml          Orquestación de los 4 servicios
 ├── frontend/                   Vue 3 + Vite + Nginx (ver frontend/Dockerfile)
 ├── employees-api/              Spring Boot (ver employees-api/README.md)
 └── benefits_api/               Rails (ver benefits_api/README.md)
