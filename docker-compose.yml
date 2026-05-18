@@ -1,0 +1,87 @@
+name: symplifica
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: symplifica-postgres
+    environment:
+      POSTGRES_DB: employees
+      POSTGRES_USER: employees
+      POSTGRES_PASSWORD: employees
+    ports:
+      - "5434:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U employees -d employees"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - symplifica
+
+  employees-api:
+    build:
+      context: ./employees-api
+    container_name: symplifica-employees-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/employees
+      SPRING_DATASOURCE_USERNAME: employees
+      SPRING_DATASOURCE_PASSWORD: employees
+      SERVER_PORT: 8080
+    ports:
+      - "8090:8080"
+    networks:
+      - symplifica
+
+  benefits-api:
+    build:
+      context: ./benefits_api
+      target: development
+    container_name: symplifica-benefits-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      RAILS_ENV: development
+      DATABASE_URL: postgres://employees:employees@postgres:5432/benefits_api_development
+      EMPLOYEES_API_URL: http://employees-api:8080
+      NOMINATIM_BASE_URL: https://nominatim.openstreetmap.org
+      NOMINATIM_USER_AGENT: "benefits-api/1.0 (devops.engineer@fletx.co)"
+    command:
+      - sh
+      - -c
+      - "bin/rails db:prepare && bin/rails server -b 0.0.0.0 -p 3000"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./benefits_api:/rails
+      - benefits_bundle:/usr/local/bundle
+    networks:
+      - symplifica
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: symplifica-frontend
+    depends_on:
+      - employees-api
+      - benefits-api
+    environment:
+      EMPLOYEES_API_URL: http://employees-api:8080
+      BENEFITS_API_URL: http://benefits-api:3000
+    ports:
+      - "4173:80"
+    networks:
+      - symplifica
+
+volumes:
+  postgres_data:
+  benefits_bundle:
+
+networks:
+  symplifica:
+    driver: bridge

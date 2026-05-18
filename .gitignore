@@ -1,0 +1,21 @@
+# Editor / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Claude Code
+.claude/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Env files (cada subproyecto define los suyos en su propio .gitignore)
+.env
+.env.local
+.env.*.local

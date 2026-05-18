@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<searchresults timestamp="Sun, 17 May 26 23:50:00 +0000" attribution="Data © OpenStreetMap contributors, ODbL 1.0. https://osm.org/copyright" querystring="Bogotá" polygon="false" exclude_place_ids="" more_url="">
+  <place place_id="259018435" osm_type="relation" osm_id="7426387" place_rank="12" boundingbox="3.728110,4.836237,-74.4459747,-73.9863953" lat="4.6533326" lon="-74.0836325" display_name="Bogotá, RAP (Especial) Central, Colombia" class="boundary" type="administrative" importance="0.7234"/>
+</searchresults>

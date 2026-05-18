@@ -1,0 +1,115 @@
+{
+  "info": {
+    "name": "Employees API",
+    "_postman_id": "c1e1f5a0-1111-2222-3333-444455556666",
+    "description": "Colección para probar el servicio de gestión de empleados (Spring Boot).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET /api/employees",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/employees (válido)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana López\",\n  \"cargo\": \"Backend Engineer\",\n  \"salario\": 3500.00,\n  \"ciudad\": \"Bogotá\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/employees (inválido — nombre vacío)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"cargo\": \"QA\",\n  \"salario\": 1000.00,\n  \"ciudad\": \"Cali\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "POST /api/employees (inválido — salario negativo)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Carla\",\n  \"cargo\": \"QA\",\n  \"salario\": -50.00,\n  \"ciudad\": \"Cali\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees"]
+        }
+      }
+    },
+    {
+      "name": "PUT /api/employees/:id (válido)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana López\",\n  \"cargo\": \"Tech Lead\",\n  \"salario\": 4500.00,\n  \"ciudad\": \"Medellín\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/1",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "1"]
+        }
+      }
+    },
+    {
+      "name": "PUT /api/employees/:id (404 — id inexistente)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Ana\",\n  \"cargo\": \"Backend\",\n  \"salario\": 3500.00,\n  \"ciudad\": \"Bogotá\"\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/employees/999",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "employees", "999"]
+        }
+      }
+    }
+  ],
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8090" }
+  ]
+}

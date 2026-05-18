@@ -1,0 +1,54 @@
+# Development compose. Joins the existing symplifica network so this app
+# can reach symplifica-postgres by container name. employees-api runs on
+# the host (port 8090), reached via host.docker.internal.
+#
+# Usage:
+#   docker compose up --build
+#   docker compose exec benefits-api bin/rails console
+#   docker compose down
+
+services:
+  benefits-api:
+    build:
+      context: .
+      target: development
+    container_name: benefits-api
+    ports:
+      - "3000:3000"
+    extra_hosts:
+      # Allow reaching services running on the host machine from inside
+      # the container (Linux: maps to the host gateway IP).
+      - "host.docker.internal:host-gateway"
+    environment:
+      # Inside the shared Docker network we talk to peers by service name.
+      # These override any .env.development values because dotenv-rails
+      # does not clobber pre-set ENV variables.
+      DATABASE_URL:         postgres://employees:employees@symplifica-postgres:5432/benefits_api_development
+      EMPLOYEES_API_URL:    http://host.docker.internal:8090
+      NOMINATIM_BASE_URL:   https://nominatim.openstreetmap.org
+      NOMINATIM_USER_AGENT: "benefits-api/1.0 (devops.engineer@fletx.co)"
+      RAILS_ENV:            development
+      BINDING:              "0.0.0.0"
+    volumes:
+      # Source mounted for hot reload. Named volumes for paths that should
+      # NOT be shadowed by the host (gems and tmp/pids) keep rebuilds fast.
+      - .:/rails
+      - bundle:/usr/local/bundle
+      - rails_tmp:/rails/tmp
+    networks:
+      - symplifica
+    command: >
+      sh -c "rm -f tmp/pids/server.pid &&
+             bin/rails db:prepare &&
+             bin/rails server -b 0.0.0.0 -p 3000"
+    stdin_open: true
+    tty: true
+
+networks:
+  symplifica:
+    name: symplifica_symplifica
+    external: true
+
+volumes:
+  bundle:
+  rails_tmp:
