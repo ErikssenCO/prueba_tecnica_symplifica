@@ -34,7 +34,7 @@ class EmployeeServiceTest {
     private EmployeeService employeeService;
 
     @Test
-    void findAll_devuelveListaDeEmpleados() {
+    void findAll_returnsListOfEmployees() {
         Employee e1 = buildEmployee(1L, "Ana", "Backend", new BigDecimal("3500.00"), "Bogotá");
         Employee e2 = buildEmployee(2L, "Luis", "Frontend", new BigDecimal("3200.00"), "Medellín");
         when(employeeRepository.findAll()).thenReturn(List.of(e1, e2));
@@ -47,7 +47,7 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void create_persisteYRetornaEmpleadoMapeado() {
+    void create_persistsAndReturnsMappedEmployee() {
         EmployeeRequest request = new EmployeeRequest("Carla", "QA", new BigDecimal("2800.50"), "Cali");
         Employee saved = buildEmployee(10L, "Carla", "QA", new BigDecimal("2800.50"), "Cali");
         when(employeeRepository.save(any(Employee.class))).thenReturn(saved);
@@ -61,7 +61,7 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void update_conIdExistente_modificaCamposYRetornaEmpleadoActualizado() {
+    void update_withExistingId_modifiesFieldsAndReturnsUpdatedEmployee() {
         Employee existing = buildEmployee(7L, "Ana", "Backend", new BigDecimal("3500.00"), "Bogotá");
         EmployeeRequest request = new EmployeeRequest("Ana López", "Tech Lead", new BigDecimal("4500.00"), "Medellín");
         when(employeeRepository.findById(7L)).thenReturn(Optional.of(existing));
@@ -78,7 +78,7 @@ class EmployeeServiceTest {
     }
 
     @Test
-    void update_conIdInexistente_lanzaEmployeeNotFoundExceptionYNoLlamaSave() {
+    void update_withNonExistingId_throwsEmployeeNotFoundExceptionAndDoesNotCallSave() {
         EmployeeRequest request = new EmployeeRequest("Ana", "Backend", new BigDecimal("3500.00"), "Bogotá");
         when(employeeRepository.findById(999L)).thenReturn(Optional.empty());
 

@@ -20,7 +20,7 @@ class EmployeeRepositoryTest {
     private EmployeeRepository employeeRepository;
 
     @Test
-    void saveAndFindAll_persisteCamposYTimestamps() {
+    void saveAndFindAll_persistsFieldsAndTimestamps() {
         Employee employee = new Employee("Ana", "Backend", new BigDecimal("3500.00"), "Bogotá");
 
         Employee saved = employeeRepository.save(employee);
@@ -36,11 +36,11 @@ class EmployeeRepositoryTest {
     }
 
     @Test
-    void saveAndFlush_traUpdate_actualizaUpdatedAtPeroPreservaCreatedAt() throws InterruptedException {
+    void saveAndFlush_afterUpdate_updatesUpdatedAtButPreservesCreatedAt() throws InterruptedException {
         Employee employee = employeeRepository.saveAndFlush(
                 new Employee("Ana", "Backend", new BigDecimal("3500.00"), "Bogotá"));
         Instant createdAt = employee.getCreatedAt();
-        Instant updatedAtAntes = employee.getUpdatedAt();
+        Instant updatedAtBefore = employee.getUpdatedAt();
 
         Thread.sleep(10);
 
@@ -48,6 +48,6 @@ class EmployeeRepositoryTest {
         Employee updated = employeeRepository.saveAndFlush(employee);
 
         assertThat(updated.getCreatedAt()).isEqualTo(createdAt);
-        assertThat(updated.getUpdatedAt()).isAfter(updatedAtAntes);
+        assertThat(updated.getUpdatedAt()).isAfter(updatedAtBefore);
     }
 }

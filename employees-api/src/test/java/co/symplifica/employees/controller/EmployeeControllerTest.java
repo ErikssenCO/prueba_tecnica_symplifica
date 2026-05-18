@@ -41,7 +41,7 @@ class EmployeeControllerTest {
     private EmployeeService employeeService;
 
     @Test
-    void getEmployees_devuelve200YLista() throws Exception {
+    void getEmployees_returns200AndList() throws Exception {
         EmployeeResponse response = new EmployeeResponse(
                 1L, "Ana", "Backend", new BigDecimal("3500.00"), "Bogotá", Instant.now(), Instant.now());
         when(employeeService.findAll()).thenReturn(List.of(response));
@@ -55,7 +55,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void postEmployee_conPayloadValido_devuelve201() throws Exception {
+    void postEmployee_withValidPayload_returns201() throws Exception {
         EmployeeRequest request = new EmployeeRequest("Carla", "QA", new BigDecimal("2800.50"), "Cali");
         EmployeeResponse response = new EmployeeResponse(
                 10L, "Carla", "QA", new BigDecimal("2800.50"), "Cali", Instant.now(), Instant.now());
@@ -71,7 +71,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void postEmployee_conNombreVacio_devuelve400() throws Exception {
+    void postEmployee_withEmptyName_returns400() throws Exception {
         String invalidJson = """
                 {"nombre":"","cargo":"QA","salario":1000.00,"ciudad":"Cali"}
                 """;
@@ -85,7 +85,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void postEmployee_conSalarioNegativo_devuelve400() throws Exception {
+    void postEmployee_withNegativeSalary_returns400() throws Exception {
         String invalidJson = """
                 {"nombre":"Carla","cargo":"QA","salario":-50.00,"ciudad":"Cali"}
                 """;
@@ -98,7 +98,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void putEmployee_conPayloadValido_devuelve200() throws Exception {
+    void putEmployee_withValidPayload_returns200() throws Exception {
         EmployeeRequest request = new EmployeeRequest("Ana López", "Tech Lead", new BigDecimal("4500.00"), "Medellín");
         EmployeeResponse response = new EmployeeResponse(
                 7L, "Ana López", "Tech Lead", new BigDecimal("4500.00"), "Medellín", Instant.now(), Instant.now());
@@ -115,7 +115,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void putEmployee_conIdInexistente_devuelve404() throws Exception {
+    void putEmployee_withNonExistingId_returns404() throws Exception {
         EmployeeRequest request = new EmployeeRequest("Ana", "Backend", new BigDecimal("3500.00"), "Bogotá");
         when(employeeService.update(eq(999L), any(EmployeeRequest.class)))
                 .thenThrow(new EmployeeNotFoundException(999L));
@@ -129,7 +129,7 @@ class EmployeeControllerTest {
     }
 
     @Test
-    void putEmployee_conPayloadInvalido_devuelve400() throws Exception {
+    void putEmployee_withInvalidPayload_returns400() throws Exception {
         String invalidJson = """
                 {"nombre":"","cargo":"QA","salario":1000.00,"ciudad":"Cali"}
                 """;
