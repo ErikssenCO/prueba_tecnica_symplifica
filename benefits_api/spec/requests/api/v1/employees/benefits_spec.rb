@@ -24,22 +24,22 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
           .with(query: hash_including(q: "Bogotá", format: "xml"))
           .to_return(status: 200, body: bogota_xml)
 
-        create(:benefit, employee_id: 1, name: "Bono",    value: "200000")
-        create(:benefit, employee_id: 1, name: "Auxilio", value: "150000")
+        create(:benefit, employee_id: 1, name: "Bonus",     value: "200000")
+        create(:benefit, employee_id: 1, name: "Allowance", value: "150000")
       end
 
-      it "200 con employee + location + benefits" do
+      it "200 with employee + location + benefits" do
         get "/api/v1/employees/1/benefits"
 
         expect(response).to have_http_status(:ok)
         expect(json["employee"]).to include("nombre" => "Ana López", "ciudad" => "Bogotá")
         expect(json["employee"]["location"]).to include("lat" => "4.6533326")
         expect(json["benefits"].size).to eq(2)
-        expect(json["benefits"].map { |b| b["name"] }).to match_array(%w[Bono Auxilio])
+        expect(json["benefits"].map { |b| b["name"] }).to match_array(%w[Bonus Allowance])
       end
     end
 
-    context "employee no existe en employees-api" do
+    context "employee does not exist in employees-api" do
       before do
         stub_request(:get, "#{employees_base}/api/employees")
           .to_return(status: 200, body: [].to_json,
@@ -53,7 +53,7 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
       end
     end
 
-    context "employees-api caído" do
+    context "employees-api down" do
       before do
         stub_request(:get, "#{employees_base}/api/employees").to_return(status: 500, body: "{}")
       end
@@ -64,7 +64,7 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
       end
     end
 
-    context "Nominatim caído pero employee OK" do
+    context "Nominatim down but employee OK" do
       before do
         stub_request(:get, "#{employees_base}/api/employees")
           .to_return(status: 200, body: employee_payload.to_json,
@@ -72,10 +72,10 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
         stub_request(:get, "#{nominatim_base}/search")
           .with(query: hash_including({})).to_return(status: 500, body: "")
 
-        create(:benefit, employee_id: 1, name: "Bono")
+        create(:benefit, employee_id: 1, name: "Bonus")
       end
 
-      it "200 con location: null (best-effort)" do
+      it "200 with location: null (best-effort)" do
         get "/api/v1/employees/1/benefits"
         expect(response).to have_http_status(:ok)
         expect(json["employee"]["location"]).to be_nil
@@ -83,7 +83,7 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
       end
     end
 
-    context "employee existe pero no tiene benefits" do
+    context "employee exists but has no benefits" do
       before do
         stub_request(:get, "#{employees_base}/api/employees")
           .to_return(status: 200, body: employee_payload.to_json,
@@ -92,7 +92,7 @@ RSpec.describe "Api::V1::Employees::Benefits", type: :request do
           .with(query: hash_including({})).to_return(status: 200, body: bogota_xml)
       end
 
-      it "200 con benefits: []" do
+      it "200 with benefits: []" do
         get "/api/v1/employees/1/benefits"
         expect(response).to have_http_status(:ok)
         expect(json["benefits"]).to eq([])

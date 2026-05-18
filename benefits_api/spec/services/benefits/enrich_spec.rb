@@ -24,30 +24,30 @@ RSpec.describe Benefits::Enrich do
         .to_return(status: 200, body: bogota_xml)
     end
 
-    it "devuelve employee + location embedded" do
+    it "returns employee + location embedded" do
       result = described_class.call(benefit)
 
       expect(result).to include("id" => 1, "nombre" => "Ana López", "ciudad" => "Bogotá")
       expect(result["location"]).to include(lat: "4.6533326", lon: "-74.0836325")
     end
 
-    it "expone solo los campos seguros del employee (no salario)" do
+    it "exposes only the safe employee fields (no salario)" do
       result = described_class.call(benefit)
       expect(result.keys).to match_array(["id", "nombre", "cargo", "ciudad", "location"])
     end
   end
 
-  context "cuando employees-api falla" do
+  context "when employees-api fails" do
     before do
       stub_request(:get, "#{employees_base}/api/employees").to_return(status: 500, body: "{}")
     end
 
-    it "devuelve nil sin tumbar el flujo" do
+    it "returns nil without breaking the flow" do
       expect(described_class.call(benefit)).to be_nil
     end
   end
 
-  context "cuando Nominatim falla" do
+  context "when Nominatim fails" do
     before do
       stub_request(:get, "#{employees_base}/api/employees")
         .to_return(status: 200, body: employee_payload.to_json,
@@ -56,21 +56,21 @@ RSpec.describe Benefits::Enrich do
       stub_request(:get, "#{nominatim_base}/search").with(query: hash_including({})).to_return(status: 500, body: "")
     end
 
-    it "devuelve employee con location: nil" do
+    it "returns employee with location: nil" do
       result = described_class.call(benefit)
       expect(result).to include("nombre" => "Ana López")
       expect(result["location"]).to be_nil
     end
   end
 
-  context "cuando el employee no existe en la lista remota" do
+  context "when the employee does not exist in the remote list" do
     before do
       stub_request(:get, "#{employees_base}/api/employees")
         .to_return(status: 200, body: [].to_json,
                    headers: { "Content-Type" => "application/json" })
     end
 
-    it "devuelve nil" do
+    it "returns nil" do
       expect(described_class.call(benefit)).to be_nil
     end
   end

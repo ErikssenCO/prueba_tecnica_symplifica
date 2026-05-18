@@ -2,10 +2,6 @@ module Api
   module V1
     module Auth
       class SessionsController < ApplicationController
-        # POST /api/v1/auth/login
-        # Body: { "email": "...", "password": "..." }
-        # Devuelve { token, user } o 401 con mensaje genérico para no filtrar
-        # si el email existe o no.
         def create
           user = User.find_by(email: login_params[:email].to_s.strip.downcase)
 

@@ -12,7 +12,7 @@ RSpec.describe EmployeesClient do
   before { Rails.cache.clear }
 
   describe ".list" do
-    it "obtiene la lista desde GET /api/employees" do
+    it "fetches the list from GET /api/employees" do
       stub = stub_request(:get, "#{base}/api/employees")
               .to_return(status: 200, body: employees.to_json, headers: { "Content-Type" => "application/json" })
 
@@ -20,7 +20,7 @@ RSpec.describe EmployeesClient do
       expect(stub).to have_been_requested
     end
 
-    it "cachea la respuesta entre llamadas consecutivas" do
+    it "caches the response across consecutive calls" do
       stub = stub_request(:get, "#{base}/api/employees")
               .to_return(status: 200, body: employees.to_json, headers: { "Content-Type" => "application/json" })
 
@@ -29,7 +29,7 @@ RSpec.describe EmployeesClient do
       expect(stub).to have_been_requested.once
     end
 
-    it "force_refresh ignora el cache" do
+    it "force_refresh bypasses the cache" do
       stub = stub_request(:get, "#{base}/api/employees")
               .to_return(status: 200, body: employees.to_json, headers: { "Content-Type" => "application/json" })
 
@@ -39,7 +39,7 @@ RSpec.describe EmployeesClient do
       expect(stub).to have_been_requested.twice
     end
 
-    it "lanza Error cuando el upstream falla con 500" do
+    it "raises Error when the upstream fails with 500" do
       stub_request(:get, "#{base}/api/employees")
         .to_return(status: 500, body: { message: "boom" }.to_json, headers: { "Content-Type" => "application/json" })
 
@@ -53,15 +53,15 @@ RSpec.describe EmployeesClient do
         .to_return(status: 200, body: employees.to_json, headers: { "Content-Type" => "application/json" })
     end
 
-    it "devuelve el employee cuyo id coincide" do
+    it "returns the employee whose id matches" do
       expect(described_class.find(2)["nombre"]).to eq("Alan Turing")
     end
 
-    it "acepta strings como id" do
+    it "accepts strings as id" do
       expect(described_class.find("1")["nombre"]).to eq("Ada Lovelace")
     end
 
-    it "lanza NotFound si no existe" do
+    it "raises NotFound when missing" do
       expect { described_class.find(999) }.to raise_error(EmployeesClient::NotFound)
     end
   end
@@ -80,7 +80,7 @@ RSpec.describe EmployeesClient do
     let(:attrs) { { nombre: "Grace Hopper", cargo: "Engineer", salario: "7000000.00", ciudad: "Cali" } }
     let(:created) { attrs.merge(id: 3).transform_keys(&:to_s) }
 
-    it "envía POST /api/employees y devuelve el body parseado" do
+    it "sends POST /api/employees and returns the parsed body" do
       stub = stub_request(:post, "#{base}/api/employees")
               .with(body: attrs.to_json, headers: { "Content-Type" => "application/json" })
               .to_return(status: 201, body: created.to_json, headers: { "Content-Type" => "application/json" })
@@ -89,8 +89,8 @@ RSpec.describe EmployeesClient do
       expect(stub).to have_been_requested
     end
 
-    it "lanza ValidationError con field_errors cuando upstream responde 400" do
-      body = { message: "Validation failed", fieldErrors: [{ "field" => "nombre", "error" => "no puede estar vacío" }] }
+    it "raises ValidationError with field_errors when upstream responds 400" do
+      body = { message: "Validation failed", fieldErrors: [{ "field" => "nombre", "error" => "cannot be blank" }] }
       stub_request(:post, "#{base}/api/employees")
         .to_return(status: 400, body: body.to_json, headers: { "Content-Type" => "application/json" })
 

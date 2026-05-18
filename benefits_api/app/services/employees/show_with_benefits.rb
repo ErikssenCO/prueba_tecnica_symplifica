@@ -1,11 +1,4 @@
 module Employees
-  # Vista detalle para un employee externo: combina sus datos (employees-api)
-  # con las coordenadas de su ciudad (Nominatim) y la lista de benefits
-  # locales no eliminados que le pertenecen.
-  #
-  # Propaga EmployeesClient::NotFound al caller para que el controller lo
-  # traduzca a 404 (el employee es el recurso principal de esta ruta).
-  # Nominatim sigue siendo best-effort: si falla -> location: nil.
   class ShowWithBenefits
     def self.call(employee_id)
       new(employee_id).call

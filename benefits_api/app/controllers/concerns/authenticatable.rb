@@ -1,8 +1,6 @@
 module Authenticatable
   extend ActiveSupport::Concern
 
-  # Lee `Authorization: Bearer <token>`, valida el JWT y expone `current_user`.
-  # Para proteger un controller, agrega: `before_action :authenticate_user!`
   def authenticate_user!
     render_unauthorized("Missing token") and return unless bearer_token
 

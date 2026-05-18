@@ -1,8 +1,6 @@
 class ApplicationController < ActionController::API
   include Authenticatable
 
-  # Rails evalúa rescue_from de abajo hacia arriba: las clases más específicas
-  # deben quedar al final para tener prioridad sobre sus padres.
   rescue_from ActiveRecord::RecordNotFound,        with: :render_not_found
   rescue_from ActiveRecord::RecordInvalid,         with: :render_unprocessable
   rescue_from ActionController::ParameterMissing,  with: :render_bad_request

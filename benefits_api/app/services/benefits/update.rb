@@ -1,6 +1,4 @@
 module Benefits
-  # Actualiza un Benefit. Si el employee_id cambia, valida que el nuevo exista
-  # en employees-api antes de persistir.
   class Update
     def self.call(benefit, attributes)
       new(benefit, attributes).call

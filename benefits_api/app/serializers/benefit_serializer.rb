@@ -1,6 +1,4 @@
 class BenefitSerializer
-  # Sentinel para diferenciar "no se pasó employee" (no embeber la key) de
-  # "se pasó employee: nil" (embeber explícitamente como null).
   UNSET = Object.new.freeze
   private_constant :UNSET
 

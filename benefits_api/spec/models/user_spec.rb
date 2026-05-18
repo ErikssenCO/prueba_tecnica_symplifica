@@ -1,7 +1,7 @@
 require 'rails_helper'
 
 RSpec.describe User, type: :model do
-  describe "validaciones" do
+  describe "validations" do
     subject { build(:user) }
 
     it { is_expected.to validate_presence_of(:email) }
@@ -13,7 +13,7 @@ RSpec.describe User, type: :model do
   end
 
   describe "factory" do
-    it "produce un user válido" do
+    it "produces a valid user" do
       expect(build(:user)).to be_valid
     end
   end
@@ -21,27 +21,27 @@ RSpec.describe User, type: :model do
   describe "has_secure_password" do
     let(:user) { create(:user, password: "secret_password") }
 
-    it "no expone la contraseña en texto plano" do
+    it "does not expose the password in plain text" do
       expect(user.password_digest).to be_present
       expect(user.password_digest).not_to eq("secret_password")
     end
 
-    it "authenticate devuelve el usuario con la contraseña correcta" do
+    it "authenticate returns the user with the correct password" do
       expect(user.authenticate("secret_password")).to eq(user)
     end
 
-    it "authenticate devuelve false con contraseña incorrecta" do
+    it "authenticate returns false with the wrong password" do
       expect(user.authenticate("wrong")).to be false
     end
   end
 
-  describe "normalización de email" do
-    it "guarda el email en minúsculas y sin espacios" do
+  describe "email normalization" do
+    it "stores the email lowercased and stripped" do
       user = create(:user, email: "  Test.User@Example.COM  ")
       expect(user.email).to eq("test.user@example.com")
     end
 
-    it "rechaza duplicados con distinto casing" do
+    it "rejects duplicates with different casing" do
       create(:user, email: "dup@example.com")
       duplicate = build(:user, email: "DUP@example.com")
       expect(duplicate).not_to be_valid

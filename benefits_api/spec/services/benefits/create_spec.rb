@@ -3,7 +3,7 @@ require "rails_helper"
 RSpec.describe Benefits::Create do
   let(:base) { ENV.fetch("EMPLOYEES_API_URL") }
   let(:employee) { { "id" => 1, "nombre" => "Ada", "cargo" => "Eng", "salario" => "5000000.00", "ciudad" => "Bogotá" } }
-  let(:attributes) { { employee_id: 1, name: "Bono vivienda", value: "200000.00" } }
+  let(:attributes) { { employee_id: 1, name: "Housing bonus", value: "200000.00" } }
 
   before do
     Rails.cache.clear
@@ -12,23 +12,23 @@ RSpec.describe Benefits::Create do
     )
   end
 
-  it "crea el benefit cuando el employee existe" do
+  it "creates the benefit when the employee exists" do
     expect { described_class.call(attributes) }.to change(Benefit, :count).by(1)
   end
 
-  it "devuelve el record persistido" do
+  it "returns the persisted record" do
     benefit = described_class.call(attributes)
     expect(benefit).to be_persisted
     expect(benefit.employee_id).to eq(1)
   end
 
-  it "lanza EmployeesClient::NotFound si el employee no existe" do
+  it "raises EmployeesClient::NotFound when the employee does not exist" do
     expect {
       described_class.call(attributes.merge(employee_id: 999))
     }.to raise_error(EmployeesClient::NotFound)
   end
 
-  it "no crea el benefit cuando el employee no existe" do
+  it "does not create the benefit when the employee does not exist" do
     expect {
       begin
         described_class.call(attributes.merge(employee_id: 999))
@@ -37,7 +37,7 @@ RSpec.describe Benefits::Create do
     }.not_to change(Benefit, :count)
   end
 
-  it "propaga ActiveRecord::RecordInvalid cuando faltan campos" do
+  it "propagates ActiveRecord::RecordInvalid when fields are missing" do
     expect {
       described_class.call(employee_id: 1, name: nil, value: nil)
     }.to raise_error(ActiveRecord::RecordInvalid)

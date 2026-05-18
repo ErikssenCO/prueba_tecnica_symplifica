@@ -2,7 +2,7 @@ require 'rails_helper'
 
 RSpec.describe Auth::JsonWebToken do
   describe ".encode / .decode" do
-    it "codifica un payload y lo decodifica con los mismos datos" do
+    it "encodes a payload and decodes it with the same data" do
       token   = described_class.encode({ sub: 42 })
       decoded = described_class.decode(token)
 
@@ -10,7 +10,7 @@ RSpec.describe Auth::JsonWebToken do
       expect(decoded[:exp]).to be_a(Integer)
     end
 
-    it "agrega expiración por defecto a 24h" do
+    it "adds default 24h expiration" do
       freeze_time do
         token   = described_class.encode({ sub: 1 })
         decoded = described_class.decode(token)
@@ -18,7 +18,7 @@ RSpec.describe Auth::JsonWebToken do
       end
     end
 
-    it "respeta una expiración personalizada" do
+    it "respects a custom expiration" do
       freeze_time do
         token   = described_class.encode({ sub: 1 }, exp: 5.minutes.from_now)
         decoded = described_class.decode(token)
@@ -26,18 +26,18 @@ RSpec.describe Auth::JsonWebToken do
       end
     end
 
-    it "lanza DecodeError con un token malformado" do
+    it "raises DecodeError with a malformed token" do
       expect { described_class.decode("not-a-token") }
         .to raise_error(Auth::JsonWebToken::DecodeError)
     end
 
-    it "lanza DecodeError con un token expirado" do
+    it "raises DecodeError with an expired token" do
       token = described_class.encode({ sub: 1 }, exp: 1.minute.ago)
       expect { described_class.decode(token) }
         .to raise_error(Auth::JsonWebToken::DecodeError)
     end
 
-    it "lanza DecodeError con un token firmado con otra clave" do
+    it "raises DecodeError with a token signed with a different key" do
       foreign = JWT.encode({ sub: 1, exp: 1.hour.from_now.to_i }, "other-secret", "HS256")
       expect { described_class.decode(foreign) }
         .to raise_error(Auth::JsonWebToken::DecodeError)

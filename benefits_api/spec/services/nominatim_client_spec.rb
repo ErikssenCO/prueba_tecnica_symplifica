@@ -9,7 +9,7 @@ RSpec.describe NominatimClient do
   before { Rails.cache.clear }
 
   describe ".geocode" do
-    it "devuelve lat/lon/display_name parseando el XML" do
+    it "returns lat/lon/display_name parsing the XML" do
       stub_request(:get, search_url)
         .with(query: { q: "Bogotá", format: "xml", limit: "1" })
         .to_return(status: 200, body: bogota_xml, headers: { "Content-Type" => "text/xml" })
@@ -23,7 +23,7 @@ RSpec.describe NominatimClient do
       )
     end
 
-    it "envía el User-Agent obligatorio configurado" do
+    it "sends the configured mandatory User-Agent" do
       stub = stub_request(:get, search_url)
               .with(query: hash_including(q: "Bogotá"),
                     headers: { "User-Agent" => ENV.fetch("NOMINATIM_USER_AGENT") })
@@ -33,29 +33,29 @@ RSpec.describe NominatimClient do
       expect(stub).to have_been_requested
     end
 
-    it "devuelve nil cuando Nominatim no encuentra la ciudad" do
+    it "returns nil when Nominatim cannot find the city" do
       stub_request(:get, search_url).with(query: hash_including({})).to_return(status: 200, body: empty_xml)
       expect(described_class.geocode("zzzzzzz")).to be_nil
     end
 
-    it "devuelve nil ante 5xx (best-effort, no propaga)" do
+    it "returns nil on 5xx (best-effort, does not propagate)" do
       stub_request(:get, search_url).with(query: hash_including({})).to_return(status: 500, body: "boom")
       expect(described_class.geocode("Bogotá")).to be_nil
     end
 
-    it "devuelve nil ante timeout (best-effort)" do
+    it "returns nil on timeout (best-effort)" do
       stub_request(:get, search_url).with(query: hash_including({})).to_timeout
       expect(described_class.geocode("Bogotá")).to be_nil
     end
 
-    it "devuelve nil sin pegarle al endpoint cuando city es blank" do
+    it "returns nil without hitting the endpoint when city is blank" do
       stub = stub_request(:get, search_url).with(query: hash_including({}))
       expect(described_class.geocode(nil)).to be_nil
       expect(described_class.geocode("")).to be_nil
       expect(stub).not_to have_been_requested
     end
 
-    it "cachea el resultado por ciudad" do
+    it "caches the result per city" do
       stub = stub_request(:get, search_url).with(query: hash_including({})).to_return(status: 200, body: bogota_xml)
 
       3.times { described_class.geocode("Bogotá") }
@@ -63,7 +63,7 @@ RSpec.describe NominatimClient do
       expect(stub).to have_been_requested.once
     end
 
-    it "normaliza la clave de cache (case + whitespace)" do
+    it "normalizes the cache key (case + whitespace)" do
       stub = stub_request(:get, search_url).with(query: hash_including({})).to_return(status: 200, body: bogota_xml)
 
       described_class.geocode("Bogotá")

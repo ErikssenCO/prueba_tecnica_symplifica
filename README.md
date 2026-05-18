@@ -98,6 +98,24 @@ El stack está listo cuando ves:
 
 > **Importante:** Si tienes algo corriendo localmente en los puertos `5434`, `8090`, `3000` o `4173`, debes liberarlos antes (o cambiar el mapeo de puertos en `docker-compose.yml`).
 
+### Usuario de prueba para iniciar sesión
+
+El `benefits-api` no crea usuarios por defecto. Crea uno con el siguiente comando antes de hacer login desde el frontend:
+
+```bash
+docker compose exec benefits-api bin/rails runner \
+  "User.create!(email: 'demo@example.com', name: 'Demo', password: 'password123')"
+```
+
+Credenciales para el formulario de login (http://localhost:4173):
+
+| Campo | Valor |
+|---|---|
+| Email | `demo@example.com` |
+| Password | `password123` |
+
+> Si levantaste los servicios con la **Opción 2**, reemplaza `docker compose exec benefits-api` por `cd benefits_api &&` en el comando anterior.
+
 ---
 
 ## 3. Opción 2 — Iniciar los servicios uno a uno

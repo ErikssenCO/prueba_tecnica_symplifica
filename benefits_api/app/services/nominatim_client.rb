@@ -1,27 +1,17 @@
 require "httparty"
 require "nokogiri"
 
-# HTTP client for the OpenStreetMap Nominatim geocoding API.
-#
-# Uses XML as required by the integration spec, parses with Nokogiri, and
-# caches per-city for 30 days to honor Nominatim's 1 req/sec rate limit.
-#
-# Best-effort: returns nil on failure (timeout, 5xx, city not found) so
-# callers can degrade gracefully without breaking the response.
 class NominatimClient
   include HTTParty
 
   base_uri ENV.fetch("NOMINATIM_BASE_URL", "https://nominatim.openstreetmap.org")
   default_timeout 5
 
-  # Nominatim REQUIRES a descriptive User-Agent identifying the app and
-  # contact info; requests without it are blocked.
   headers "User-Agent" => ENV.fetch("NOMINATIM_USER_AGENT", "benefits-api/1.0")
 
   CACHE_TTL = 30.days
 
   class << self
-    # Returns { lat:, lon:, display_name: } or nil.
     def geocode(city)
       return nil if city.blank?
 

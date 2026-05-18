@@ -3,8 +3,8 @@ require 'rails_helper'
 RSpec.describe "POST /api/v1/auth/login", type: :request do
   let!(:user) { create(:user, email: "jane@example.com", password: "password123") }
 
-  context "con credenciales válidas" do
-    it "devuelve un JWT y el user serializado" do
+  context "with valid credentials" do
+    it "returns a JWT and the serialized user" do
       post "/api/v1/auth/login",
            params: { auth: { email: "jane@example.com", password: "password123" } },
            as: :json
@@ -19,7 +19,7 @@ RSpec.describe "POST /api/v1/auth/login", type: :request do
       expect(decoded[:sub]).to eq(user.id)
     end
 
-    it "acepta email con casing distinto y espacios" do
+    it "accepts email with different casing and whitespace" do
       post "/api/v1/auth/login",
            params: { auth: { email: "  JANE@example.com  ", password: "password123" } },
            as: :json
@@ -28,8 +28,8 @@ RSpec.describe "POST /api/v1/auth/login", type: :request do
     end
   end
 
-  context "con credenciales inválidas" do
-    it "responde 401 cuando la contraseña no coincide" do
+  context "with invalid credentials" do
+    it "responds 401 when the password does not match" do
       post "/api/v1/auth/login",
            params: { auth: { email: "jane@example.com", password: "wrong" } },
            as: :json
@@ -38,7 +38,7 @@ RSpec.describe "POST /api/v1/auth/login", type: :request do
       expect(response.parsed_body.dig("error", "message")).to eq("Invalid email or password")
     end
 
-    it "responde 401 cuando el email no existe (mismo mensaje genérico)" do
+    it "responds 401 when the email does not exist (same generic message)" do
       post "/api/v1/auth/login",
            params: { auth: { email: "ghost@example.com", password: "whatever" } },
            as: :json
@@ -48,8 +48,8 @@ RSpec.describe "POST /api/v1/auth/login", type: :request do
     end
   end
 
-  context "con payload mal formado" do
-    it "responde 400 cuando falta el wrapper :auth" do
+  context "with malformed payload" do
+    it "responds 400 when the :auth wrapper is missing" do
       post "/api/v1/auth/login", params: { email: "x", password: "y" }, as: :json
       expect(response).to have_http_status(:bad_request)
     end

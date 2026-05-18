@@ -1,14 +1,5 @@
 require "httparty"
 
-# HTTP client for the external employees-api microservice.
-#
-# Endpoints in employees-api:
-#   GET  /api/employees       -> list all employees
-#   POST /api/employees       -> create employee
-#
-# There is no GET /api/employees/:id, so #find loads the full list and
-# filters in memory. Results are cached per-process for the configured TTL
-# to avoid hammering the upstream on hot paths.
 class EmployeesClient
   include HTTParty
 
